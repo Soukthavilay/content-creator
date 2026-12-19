@@ -12,8 +12,9 @@ Rendered videos live in the Google Drive folder **content-creator**, not in this
 | **GSAP** | Pro easing and timelines, in both. In Remotion it is seeked frame by frame (`useGsap`) so renders are deterministic | `remotion/src/lib/useGsap.ts` |
 | **Three.js** | 3D shots via `@remotion/three` (e.g. the "12 files" tower) | `remotion/src/components/FileStorm3D.tsx` |
 | **Lottie** | Light JSON vector animations via `@remotion/lottie` | `remotion/public/lottie/*.json` |
+| **Sound** | Music and sound effects synthesised in code (no downloads, no licences), placed by second in each episode | `scripts/gen-audio.mjs`, `SOUND` cues in the episode file |
 
-Flow: HyperFrames renders `remotion/public/hyperframes/<hook>.mp4` → Remotion puts it at 0–3 s and renders the rest → `out/<episode>.mp4` → upload to Drive.
+Flow: `gen-audio.mjs` writes the WAVs → HyperFrames renders `remotion/public/hyperframes/<hook>.mp4` → Remotion puts it at 0–3 s and renders the rest → FFmpeg sets loudness to -14 LUFS → `out/<episode>.mp4` → upload to Drive.
 
 ## Render episode 2 ("ແກ້ນ້ອຍດຽວ")
 
@@ -28,6 +29,7 @@ REMOTION_GL=swangle ./scripts/render-ep02.sh
 Preview and tweak live:
 
 ```bash
+node scripts/gen-audio.mjs                               # music + SFX into remotion/public/audio
 cd remotion && npm install && npm run studio            # Remotion Studio
 cd hyperframes/ep02-hook && npm install && npm run dev  # HyperFrames preview
 cd hyperframes/ep02-hook && npm run check               # lint + safe-zone + contrast checks
@@ -39,7 +41,7 @@ cd hyperframes/ep02-hook && npm run check               # lint + safe-zone + con
 - **Lao text** uses Noto Sans Lao from `@fontsource`, bundled locally, so renders never depend on a CDN.
 - Subtitles for every spoken line, big, in the middle band (the bottom is covered by app buttons).
 - Code at 38px+ in a dark theme so it reads on a phone.
-- No sound in the render yet: add voice / trending music in the app or in a later step.
+- Sound: synth music + SFX, no voice-over. To use a trending sound instead, mute the original audio in the app.
 
 ## Add a new episode
 
