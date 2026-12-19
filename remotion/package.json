@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
+    "render:ep01": "remotion render Ep01NPlusOne ../out/ep01-n-plus-one.mp4",
     "render:ep02": "remotion render Ep02SmallChange ../out/ep02-small-change.mp4",
+    "hook:ep01": "cd ../hyperframes/ep01-hook && npm run render",
     "hook:ep02": "cd ../hyperframes/ep02-hook && npm run render",
     "still": "remotion still",
     "typecheck": "tsc --noEmit"

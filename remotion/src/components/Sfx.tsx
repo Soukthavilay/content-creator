@@ -39,7 +39,7 @@ export const SfxTrack: React.FC<{cues: Cue[]}> = ({cues}) => {
 
 export type VoiceSpec = {
   voice: string;
-  lines: {id: string; at: number; dur?: number; role: string; text: string}[];
+  lines: {id: string; at: number; dur?: number; role: string; text: string; caption?: string}[];
 };
 
 /** Voice-over lines from scripts/gen-voice.py, each placed at its `at` second. */
