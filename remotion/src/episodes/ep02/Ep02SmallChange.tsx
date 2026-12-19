@@ -6,7 +6,8 @@ import {FileStorm3D} from '../../components/FileStorm3D';
 import {HookVideo} from '../../components/HookVideo';
 import {LottieCheck} from '../../components/LottieCheck';
 import {RoleTag} from '../../components/RoleTag';
-import {type Cue, Music, SfxTrack} from '../../components/Sfx';
+import {type Cue, Music, SfxTrack, type VoiceSpec, VoiceTrack} from '../../components/Sfx';
+import voiceJson from './voice.json';
 import {Subtitle} from '../../components/Subtitle';
 import {waitForFonts} from '../../lib/fonts';
 import {COLORS, FONTS, SAFE} from '../../lib/theme';
@@ -35,13 +36,17 @@ export const EP02_DURATION = s(25);
 
 // Sound cues in episode seconds. Each one sits on a visual event above;
 // move the visual, move its cue. Music (scripts/gen-audio.mjs) stops dead for the stare at 10-14s.
+// Lao voice-over (Chanthavong). Text, timing and length live in voice.json; scripts/gen-voice.py makes the MP3s.
+const VOICE = voiceJson as VoiceSpec;
+const DUCK = VOICE.lines.map((l) => [l.at + 0.15, l.at + (l.dur ?? 2) - 0.4] as [number, number]);
+
 const SOUND: Cue[] = [
-  {at: 0, sfx: 'ring', volume: 0.55},
+  {at: 0, sfx: 'ring', volume: 0.3},
   {at: 0.1, sfx: 'whoosh', volume: 0.5},
   {at: 0.35, sfx: 'whoosh', volume: 0.5},
   {at: 0.85, sfx: 'pop'},
   {at: 3.0, sfx: 'whoosh', volume: 0.35},
-  {at: 3.2, sfx: 'typing', volume: 0.6},
+  {at: 3.2, sfx: 'typing', volume: 0.35},
   {at: 6.0, sfx: 'tick', volume: 0.6},
   {at: 6.65, sfx: 'pop'},
   {at: 10.0, sfx: 'scratch', volume: 0.9},
@@ -222,8 +227,9 @@ export const Ep02SmallChange: React.FC = () => {
   return (
     <AbsoluteFill style={{background: COLORS.bg}}>
       <Background />
-      <Music file="audio/ep02-music.wav" volume={0.45} />
+      <Music file="audio/ep02-music.wav" volume={0.45} duck={DUCK} />
       <SfxTrack cues={SOUND} />
+      <VoiceTrack ep="ep02" spec={VOICE} volume={1} />
 
       {seq(b.hook, <HookVideo file="hyperframes/ep02-hook.mp4" />)}
 

@@ -1,0 +1,50 @@
+{
+  "voice": "lo-LA-ChanthavongNeural",
+  "lines": [
+    {
+      "id": "01-client-small-change",
+      "at": 0.25,
+      "role": "client",
+      "rate": "+22%",
+      "pitch": "-6Hz",
+      "text": "ນ້ອງ, ແກ້ນ້ອຍດຽວເນາະ, ແຄ່ປ່ຽນປຸ່ມເປັນສີຂຽວ.",
+      "dur": 3.34
+    },
+    {
+      "id": "02-dev-five-minutes",
+      "at": 3.6,
+      "role": "dev",
+      "rate": "+8%",
+      "pitch": "+8Hz",
+      "text": "ສະບາຍ, ຫ້ານາທີ.",
+      "dur": 2.26
+    },
+    {
+      "id": "03-client-sms",
+      "at": 6.6,
+      "role": "client",
+      "rate": "+12%",
+      "pitch": "-6Hz",
+      "text": "ແລ້ວກົດແລ້ວ ໃຫ້ມັນສົ່ງ ເອັສເອັມເອັສ ຫາລູກຄ້ານຳເດີ້.",
+      "dur": 4.01
+    },
+    {
+      "id": "04-client-demo",
+      "at": 14.2,
+      "role": "client",
+      "rate": "+12%",
+      "pitch": "-6Hz",
+      "text": "ແລະ ເກັບປະຫວັດວ່າໃຜກົດ ວັນໃດ, ອາທິດໜ້າ ເດໂມ ໃຫ້ນາຍເບິ່ງເນາະ.",
+      "dur": 4.46
+    },
+    {
+      "id": "05-dev-green",
+      "at": 22.25,
+      "role": "dev",
+      "rate": "+0%",
+      "pitch": "+8Hz",
+      "text": "ປຸ່ມຂຽວແລ້ວເດີ້.",
+      "dur": 2.11
+    }
+  ]
+}

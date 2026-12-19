@@ -10,8 +10,10 @@ GL="${REMOTION_GL:-angle}"
 EXTRA=()
 if [[ -n "${CHROME_BIN:-}" ]]; then EXTRA+=(--browser-executable="$CHROME_BIN"); fi
 
-echo "0/3  Generating music + sound effects"
+echo "0/3  Generating music, sound effects and voice-over"
 node "$ROOT/scripts/gen-audio.mjs" > /dev/null
+echo "     Lao voice-over (Chanthavong, needs: pip install edge-tts)"
+python3 "$ROOT/scripts/gen-voice.py" ep02
 
 echo "1/3  HyperFrames: rendering the 0-3s hook (HTML + GSAP)"
 (cd "$ROOT/hyperframes/ep02-hook" && npm install --silent && npm run render)
