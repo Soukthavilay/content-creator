@@ -5,3 +5,4 @@ out/
 *.webm
 .hyperframes/
 .DS_Store
+*.wav

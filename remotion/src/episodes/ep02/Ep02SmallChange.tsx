@@ -6,6 +6,7 @@ import {FileStorm3D} from '../../components/FileStorm3D';
 import {HookVideo} from '../../components/HookVideo';
 import {LottieCheck} from '../../components/LottieCheck';
 import {RoleTag} from '../../components/RoleTag';
+import {type Cue, Music, SfxTrack} from '../../components/Sfx';
 import {Subtitle} from '../../components/Subtitle';
 import {waitForFonts} from '../../lib/fonts';
 import {COLORS, FONTS, SAFE} from '../../lib/theme';
@@ -31,6 +32,34 @@ export const BEATS = {
   done: {from: s(22), dur: s(3)},
 };
 export const EP02_DURATION = s(25);
+
+// Sound cues in episode seconds. Each one sits on a visual event above;
+// move the visual, move its cue. Music (scripts/gen-audio.mjs) stops dead for the stare at 10-14s.
+const SOUND: Cue[] = [
+  {at: 0, sfx: 'ring', volume: 0.55},
+  {at: 0.1, sfx: 'whoosh', volume: 0.5},
+  {at: 0.35, sfx: 'whoosh', volume: 0.5},
+  {at: 0.85, sfx: 'pop'},
+  {at: 3.0, sfx: 'whoosh', volume: 0.35},
+  {at: 3.2, sfx: 'typing', volume: 0.6},
+  {at: 6.0, sfx: 'tick', volume: 0.6},
+  {at: 6.65, sfx: 'pop'},
+  {at: 10.0, sfx: 'scratch', volume: 0.9},
+  {at: 10.1, sfx: 'pop', volume: 0.6},
+  {at: 11.0, sfx: 'tick', volume: 0.35},
+  {at: 11.6, sfx: 'bloop', volume: 0.7},
+  {at: 12.0, sfx: 'tick', volume: 0.35},
+  {at: 13.0, sfx: 'tick', volume: 0.35},
+  {at: 14.0, sfx: 'tick', volume: 0.6},
+  {at: 14.65, sfx: 'pop'},
+  {at: 16.15, sfx: 'pop'},
+  {at: 18.0, sfx: 'whoosh', volume: 0.6},
+  {at: 18.0, sfx: 'typingFast', volume: 0.45},
+  {at: 22.0, sfx: 'pop', volume: 0.7},
+  {at: 22.7, sfx: 'click'},
+  {at: 22.85, sfx: 'ding', volume: 0.8},
+  {at: 23.8, sfx: 'thud', volume: 0.9},
+];
 
 const Background: React.FC = () => {
   const frame = useCurrentFrame();
@@ -193,6 +222,8 @@ export const Ep02SmallChange: React.FC = () => {
   return (
     <AbsoluteFill style={{background: COLORS.bg}}>
       <Background />
+      <Music file="audio/ep02-music.wav" volume={0.45} />
+      <SfxTrack cues={SOUND} />
 
       {seq(b.hook, <HookVideo file="hyperframes/ep02-hook.mp4" />)}
 
