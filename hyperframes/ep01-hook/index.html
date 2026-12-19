@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="lo" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- GSAP and the Lao font come from local npm installs, so renders never need a CDN. -->
+    <script src="./node_modules/gsap/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 900;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-lao-900-normal.woff2") format("woff2");
+        unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
+      }
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 900;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-latin-900-normal.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+2000-206F;
+      }
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 700;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-lao-700-normal.woff2") format("woff2");
+        unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
+      }
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 700;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-latin-700-normal.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+2000-206F;
+      }
+      /* Same palette as remotion/src/lib/theme.ts so the hook cuts cleanly into the rest. */
+      :root {
+        --ground: #0b0f17;
+        --soft: #141b2b;
+        --ink: #f5f7fb;
+        --muted: #8b95a7;
+        --danger: #ff5c7a;
+        --font-display: "Noto Sans Lao", sans-serif;
+        --mono: ui-monospace, "DejaVu Sans Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root {
+        position: relative; width: 100%; height: 100%;
+        font-family: var(--font-display); color: var(--ink);
+        background: radial-gradient(1200px 900px at 50% 35%, #241a33 0%, var(--ground) 70%);
+      }
+      .clip { position: absolute; inset: 0; }
+      #browser {
+        position: absolute; left: 120px; right: 192px; top: 300px; height: 440px;
+        background: var(--soft); border: 3px solid #2a3550; border-radius: 26px; overflow: hidden;
+      }
+      #bar { height: 70px; background: #1b2230; display: flex; align-items: center; gap: 12px; padding: 0 22px; }
+      .dot { width: 18px; height: 18px; border-radius: 9px; }
+      #url {
+        margin-left: 14px; flex: 1; height: 42px; border-radius: 21px; background: var(--ground);
+        color: var(--muted); font-family: var(--mono); font-size: 28px; display: flex; align-items: center; padding: 0 20px;
+      }
+      #spinner {
+        position: absolute; left: 50%; top: 130px; width: 150px; height: 150px; margin-left: -75px;
+        border-radius: 50%; border: 14px solid #2a3550; border-top-color: var(--ink);
+      }
+      #loading { position: absolute; left: 0; right: 0; top: 320px; text-align: center; font-size: 40px; font-weight: 700; color: var(--muted); }
+      #timer {
+        position: absolute; left: 120px; right: 192px; top: 770px; text-align: center;
+        font-family: var(--mono); font-weight: 700; font-size: 130px; color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3.6" data-width="1080" data-height="1920">
+      <div id="scene" class="clip" data-start="0" data-duration="3.6" data-track-index="0">
+        <div id="browser">
+          <div id="bar">
+            <div class="dot" style="background:#ff5f57"></div>
+            <div class="dot" style="background:#febc2e"></div>
+            <div class="dot" style="background:#28c840"></div>
+            <div id="url">shop.test/orders</div>
+          </div>
+          <div id="spinner"></div>
+          <div id="loading">ກຳລັງໂຫຼດ...</div>
+        </div>
+        <div id="timer">0.0s</div>
+      </div>
+    </div>
+    <script>
+      // One paused root timeline; HyperFrames seeks it frame by frame while rendering.
+      const tl = gsap.timeline({ paused: true });
+      const timer = document.getElementById("timer");
+      const clock = { s: 0.4 };
+
+      // Frame 0 already shows the browser and a running timer (it is the thumbnail).
+      tl.fromTo("#browser", { scale: 1.04 }, { scale: 1, duration: 0.4, ease: "power2.out" }, 0);
+      tl.to("#spinner", { rotation: 360 * 5, duration: 3.6, ease: "none" }, 0);
+      // Timer races to 8.2 s (the real load time) while the voice says it.
+      tl.to(clock, {
+        s: 8.2, duration: 2.4, ease: "power1.in",
+        onUpdate: () => { timer.textContent = clock.s.toFixed(1) + "s" + (clock.s >= 8.2 ? " 😩" : ""); },
+      }, 0);
+      tl.to("#timer", { color: "#ff5c7a", scale: 1.15, duration: 0.15, yoyo: true, repeat: 1 }, 2.4);
+      tl.set("#timer", { color: "#ff5c7a" }, 2.7);
+      tl.to("#loading", { opacity: 0.3, duration: 0.4, yoyo: true, repeat: 7 }, 0);
+      tl.set({}, {}, 3.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

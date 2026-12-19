@@ -17,14 +17,15 @@ Rendered videos live in the Google Drive folder **content-creator**, not in this
 
 Flow: `gen-audio.mjs` writes the WAVs → HyperFrames renders `remotion/public/hyperframes/<hook>.mp4` → Remotion puts it at 0–3 s and renders the rest → FFmpeg sets loudness to -14 LUFS → `out/<episode>.mp4` → upload to Drive.
 
-## Render episode 2 ("ແກ້ນ້ອຍດຽວ")
+## Render an episode
 
 Needs Node 22.19+, FFmpeg, Python 3 with `pip install edge-tts`, and network access to `speech.platform.bing.com`.
 
 ```bash
-./scripts/render-ep02.sh
+./scripts/render.sh ep01   # "ໜ້ານີ້ໂຫຼດ 8 ວິ" (N+1 query), 44 s
+./scripts/render.sh ep02   # "ແກ້ນ້ອຍດຽວ" (POV skit), 25 s
 # server without GPU:
-REMOTION_GL=swangle ./scripts/render-ep02.sh
+REMOTION_GL=swangle ./scripts/render.sh ep01
 ```
 
 Preview and tweak live:
@@ -32,8 +33,8 @@ Preview and tweak live:
 ```bash
 node scripts/gen-audio.mjs                               # music + SFX into remotion/public/audio
 cd remotion && npm install && npm run studio            # Remotion Studio
-cd hyperframes/ep02-hook && npm install && npm run dev  # HyperFrames preview
-cd hyperframes/ep02-hook && npm run check               # lint + safe-zone + contrast checks
+cd hyperframes/ep01-hook && npm install && npm run dev  # HyperFrames preview
+cd hyperframes/ep01-hook && npm run check               # lint + safe-zone + contrast checks
 ```
 
 ## Rules baked in
@@ -46,8 +47,9 @@ cd hyperframes/ep02-hook && npm run check               # lint + safe-zone + con
 
 ## Add a new episode
 
-1. Copy `remotion/src/episodes/ep02/` and register it in `remotion/src/Root.tsx`.
-2. Copy `hyperframes/ep02-hook/` for its hook, change `index.html`, run `npm run check`.
-3. Copy `scripts/render-ep02.sh`, render, upload the MP4 to Drive.
+1. Write the voice first: copy `remotion/src/episodes/ep01/voice.json` (`text` is what the voice reads, `caption` is what the screen shows), run `python3 scripts/gen-voice.py epXX` and note each line's length.
+2. Copy `remotion/src/episodes/ep01/`, set `BEATS` so each scene starts just before its line, register it in `remotion/src/Root.tsx`.
+3. Copy `hyperframes/ep01-hook/` for the hook, change `index.html`, run `npm run check`.
+4. Add a music bed in `MUSIC` (`scripts/gen-audio.mjs`) and the episode to `scripts/render.sh`, render, upload the MP4 to Drive.
 
 Scripts for the first three episodes: https://claude.ai/artifact/3ydCug1mpJPty8hAQLPrCt

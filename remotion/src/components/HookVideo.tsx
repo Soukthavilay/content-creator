@@ -3,7 +3,7 @@ import {COLORS, FONTS} from '../lib/theme';
 
 /**
  * The opening hook is built in HyperFrames (plain HTML + GSAP) and rendered to MP4 first,
- * then dropped in here. See hyperframes/<episode>/ and scripts/render-ep02.sh.
+ * then dropped in here. See hyperframes/<episode>-hook/ and scripts/render.sh.
  * If the file is missing (fresh clone, Studio preview) we show a placeholder instead of crashing.
  */
 export const HookVideo: React.FC<{file: string}> = ({file}) => {
@@ -20,7 +20,7 @@ export const HookVideo: React.FC<{file: string}> = ({file}) => {
       <div style={{fontFamily: FONTS.lao, fontSize: 44, color: COLORS.muted, textAlign: 'center', padding: 80}}>
         Hook ຍັງບໍ່ທັນ render
         <br />
-        ແລ່ນ npm run hook:ep02 ກ່ອນ
+        ແລ່ນ ./scripts/render.sh ກ່ອນ
       </div>
     </AbsoluteFill>
   );

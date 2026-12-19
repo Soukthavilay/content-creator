@@ -6,7 +6,7 @@
  *   node scripts/gen-audio.mjs
  *
  * - sfx/*.wav: short one-shots placed by frame in Remotion (see remotion/src/components/Sfx.tsx)
- * - ep02-music.wav: 25 s chiptune bed cut to episode 2's beats (stops dead on the "stare", speeds up on the file storm)
+ * - <ep>-music.wav: chiptune beds cut to each episode's beats (see MUSIC below)
  */
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -217,56 +217,73 @@ const sfx = {
   },
 };
 
-// ---------- Music: episode 2 bed ----------
-// Sections in seconds, matching BEATS in remotion/src/episodes/ep02/Ep02SmallChange.tsx.
-const EP02 = {total: 25, groove1: [0, 10], stare: [10, 14], groove2: [14, 18], storm: [18, 22], outro: [22, 25]};
-
-const ep02Music = () => {
-  const b = buf(EP02.total);
-  // I - vi - IV - V in C, root notes (MIDI) and chord tones for the arpeggio.
-  const prog = [
+// ---------- Music ----------
+// I - vi - IV - V in C (bright) and i - VI - III - VII in A minor (tense): root + arpeggio tones (MIDI).
+const PROG = {
+  major: [
     {root: 48, chord: [60, 64, 67, 72]},
     {root: 45, chord: [57, 60, 64, 69]},
     {root: 41, chord: [53, 57, 60, 65]},
     {root: 43, chord: [55, 59, 62, 67]},
-  ];
+  ],
+  minor: [
+    {root: 45, chord: [57, 60, 64, 69]},
+    {root: 41, chord: [53, 57, 60, 65]},
+    {root: 48, chord: [60, 64, 67, 72]},
+    {root: 43, chord: [55, 59, 62, 67]},
+  ],
+};
 
-  const groove = ([from, to], bpm, {lead = 0.12, bass = 0.22, drums = 1, octave = 0} = {}) => {
-    const beat = 60 / bpm;
-    const step = beat / 4; // 16th notes
-    let k = 0;
-    for (let t = from; t < to - 1e-6; t += step, k++) {
-      const bar = Math.floor(k / 16);
-      const {root, chord} = prog[bar % prog.length];
-      const s16 = k % 16;
-      // drums: kick on 1 and 3, snare-ish noise on 2 and 4, hats on 8ths
-      if (s16 % 8 === 0) tone(b, {start: t, dur: 0.18, freq: (x) => 45 + 110 * Math.exp(-x * 30), gain: 0.55 * drums, attack: 0.001, decay: 0.08});
-      if (s16 % 8 === 4) noiseBurst(b, {start: t, dur: 0.15, gain: 0.22 * drums, cutoff: 3500, hp: 400, decay: 0.05});
-      if (s16 % 2 === 0) noiseBurst(b, {start: t, dur: 0.04, gain: 0.07 * drums, cutoff: 9000, hp: 5000, decay: 0.012});
-      // bass: root on 8ths, octave bounce
-      if (s16 % 2 === 0) {
-        const n = root + (s16 % 4 === 2 ? 12 : 0) + octave;
-        tone(b, {start: t, dur: step * 1.8, freq: midi(n), wave: 'tri', gain: bass, release: 0.02});
-      }
-      // lead: square arpeggio on 16ths
-      const n = chord[s16 % 4] + 12 + octave;
-      tone(b, {start: t, dur: step * 0.9, freq: midi(n), wave: 'pulse25', gain: lead, release: 0.015, decay: 0.08});
+/** Chiptune groove (kick, snare, hats, bass, square arpeggio) written into `b` between two times. */
+const groove = (b, [from, to], bpm, {prog = PROG.major, lead = 0.12, bass = 0.22, drums = 1, octave = 0} = {}) => {
+  const step = 60 / bpm / 4; // 16th notes
+  let k = 0;
+  for (let t = from; t < to - 1e-6; t += step, k++) {
+    const {root, chord} = prog[Math.floor(k / 16) % prog.length];
+    const s16 = k % 16;
+    if (s16 % 8 === 0) tone(b, {start: t, dur: 0.18, freq: (x) => 45 + 110 * Math.exp(-x * 30), gain: 0.55 * drums, attack: 0.001, decay: 0.08});
+    if (s16 % 8 === 4) noiseBurst(b, {start: t, dur: 0.15, gain: 0.22 * drums, cutoff: 3500, hp: 400, decay: 0.05});
+    if (s16 % 2 === 0) noiseBurst(b, {start: t, dur: 0.04, gain: 0.07 * drums, cutoff: 9000, hp: 5000, decay: 0.012});
+    if (s16 % 2 === 0) {
+      const n = root + (s16 % 4 === 2 ? 12 : 0) + octave;
+      tone(b, {start: t, dur: step * 1.8, freq: midi(n), wave: 'tri', gain: bass, release: 0.02});
     }
-  };
-
-  groove(EP02.groove1, 112);
-  // stare: silence on purpose (the joke needs it)
-  groove(EP02.groove2, 112, {lead: 0.08, drums: 0.7});
-  groove(EP02.storm, 168, {lead: 0.11, bass: 0.2, drums: 1.1, octave: 5}); // faster + higher = panic
-  // outro: big C major chord that rings out
-  for (const n of [48, 60, 64, 67, 72]) {
-    tone(b, {start: EP02.outro[0] + 0.85, dur: 2.1, freq: midi(n), wave: n < 55 ? 'tri' : 'pulse25', gain: n < 55 ? 0.25 : 0.07, attack: 0.01, decay: 1.1});
+    const n = chord[s16 % 4] + 12 + octave;
+    tone(b, {start: t, dur: step * 0.9, freq: midi(n), wave: 'pulse25', gain: lead, release: 0.015, decay: 0.08});
   }
-  // 0.25 s fade out at the very end
+};
+
+/** Big chord that rings out at `at`, then a short fade at the end of the buffer. */
+const ending = (b, at, notes = [48, 60, 64, 67, 72]) => {
+  for (const n of notes) {
+    tone(b, {start: at, dur: 2.1, freq: midi(n), wave: n < 55 ? 'tri' : 'pulse25', gain: n < 55 ? 0.25 : 0.07, attack: 0.01, decay: 1.1});
+  }
   const fade = Math.floor(0.25 * SR);
   for (let i = 0; i < fade; i++) b[b.length - 1 - i] *= i / fade;
-  return normalize(b, 0.8);
+};
+
+// Sections in seconds, matching BEATS in each episode file.
+const MUSIC = {
+  // ep02 "small change": stops dead on the stare, panics on the file storm.
+  'ep02-music.wav': () => {
+    const b = buf(25);
+    groove(b, [0, 10], 112);
+    // 10-14 s: silence on purpose (the joke needs it)
+    groove(b, [14, 18], 112, {lead: 0.08, drums: 0.7});
+    groove(b, [18, 22], 168, {lead: 0.11, bass: 0.2, drums: 1.1, octave: 5});
+    ending(b, 22.85);
+    return normalize(b, 0.8);
+  },
+  // ep01 "N+1 query": tense minor loop while the bug is explained, bright major once it is fixed.
+  'ep01-music.wav': () => {
+    const b = buf(44);
+    groove(b, [0, 22.5], 100, {prog: PROG.minor, lead: 0.09, drums: 0.8});
+    // 22.5-22.9 s: a breath before the fix
+    groove(b, [22.9, 43], 116, {lead: 0.1});
+    ending(b, 43);
+    return normalize(b, 0.8);
+  },
 };
 
 for (const [name, make] of Object.entries(sfx)) writeWav(`sfx/${name}.wav`, make());
-writeWav('ep02-music.wav', ep02Music());
+for (const [name, make] of Object.entries(MUSIC)) writeWav(name, make());
