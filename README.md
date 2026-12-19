@@ -12,13 +12,14 @@ Rendered videos live in the Google Drive folder **content-creator**, not in this
 | **GSAP** | Pro easing and timelines, in both. In Remotion it is seeked frame by frame (`useGsap`) so renders are deterministic | `remotion/src/lib/useGsap.ts` |
 | **Three.js** | 3D shots via `@remotion/three` (e.g. the "12 files" tower) | `remotion/src/components/FileStorm3D.tsx` |
 | **Lottie** | Light JSON vector animations via `@remotion/lottie` | `remotion/public/lottie/*.json` |
+| **Voice-over** | Lao voice Chanthavong (`lo-LA-ChanthavongNeural`) via `edge-tts`; lines, timing and length in `voice.json`, music ducks under each line | `scripts/gen-voice.py`, `remotion/src/episodes/<ep>/voice.json` |
 | **Sound** | Music and sound effects synthesised in code (no downloads, no licences), placed by second in each episode | `scripts/gen-audio.mjs`, `SOUND` cues in the episode file |
 
 Flow: `gen-audio.mjs` writes the WAVs → HyperFrames renders `remotion/public/hyperframes/<hook>.mp4` → Remotion puts it at 0–3 s and renders the rest → FFmpeg sets loudness to -14 LUFS → `out/<episode>.mp4` → upload to Drive.
 
 ## Render episode 2 ("ແກ້ນ້ອຍດຽວ")
 
-Needs Node 22.19+ and FFmpeg.
+Needs Node 22.19+, FFmpeg, Python 3 with `pip install edge-tts`, and network access to `speech.platform.bing.com`.
 
 ```bash
 ./scripts/render-ep02.sh
@@ -41,7 +42,7 @@ cd hyperframes/ep02-hook && npm run check               # lint + safe-zone + con
 - **Lao text** uses Noto Sans Lao from `@fontsource`, bundled locally, so renders never depend on a CDN.
 - Subtitles for every spoken line, big, in the middle band (the bottom is covered by app buttons).
 - Code at 38px+ in a dark theme so it reads on a phone.
-- Sound: synth music + SFX, no voice-over. To use a trending sound instead, mute the original audio in the app.
+- Sound: Lao voice-over + synth music + SFX. Voice text is written for the ear ("SMS" → "ເອັສເອັມເອັສ"); edit `voice.json`, re-run `gen-voice.py`, check the printed end times.
 
 ## Add a new episode
 
