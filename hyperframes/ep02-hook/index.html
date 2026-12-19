@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="lo" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- GSAP and the Lao font come from local npm installs, so renders never need a CDN. -->
+    <script src="./node_modules/gsap/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 900;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-lao-900-normal.woff2") format("woff2");
+        unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
+      }
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 900;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-latin-900-normal.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+2000-206F;
+      }
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 700;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-lao-700-normal.woff2") format("woff2");
+        unicode-range: U+0E81-0EDF, U+200C-200D, U+25CC;
+      }
+      @font-face {
+        font-family: "Noto Sans Lao";
+        font-weight: 700;
+        src: url("./node_modules/@fontsource/noto-sans-lao/files/noto-sans-lao-latin-700-normal.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+2000-206F;
+      }
+      /* Same palette as remotion/src/lib/theme.ts so the hook cuts cleanly into the rest. */
+      :root {
+        --ground: #0b0f17;
+        --soft: #141b2b;
+        --ink: #f5f7fb;
+        --client: #ff9f43;
+        --green: #22c55e;
+        --font-display: "Noto Sans Lao", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+        color: var(--ink);
+        background: radial-gradient(1200px 900px at 50% 30%, #1a2440 0%, var(--ground) 70%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      #phone {
+        position: absolute;
+        left: 50%;
+        top: 300px;
+        width: 220px;
+        height: 220px;
+        margin-left: -110px;
+        border-radius: 60px;
+        background: #0f3d22;
+        border: 6px solid var(--green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 120px;
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+      }
+      #ring1,
+      #ring2 {
+        position: absolute;
+        left: 50%;
+        top: 300px;
+        width: 220px;
+        height: 220px;
+        margin-left: -110px;
+        border-radius: 60px;
+        border: 6px solid var(--green);
+      }
+      #pov {
+        position: absolute;
+        top: 550px;
+        left: 120px;
+        right: 192px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 58px;
+        color: var(--client);
+        letter-spacing: 0.02em;
+      }
+      #headline {
+        position: absolute;
+        top: 630px;
+        left: 120px;
+        right: 192px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 104px;
+        line-height: 1.35;
+      }
+      #headline .word {
+        display: inline-block;
+      }
+      #headline .quote {
+        color: var(--green);
+      }
+      #bubble {
+        position: absolute;
+        top: 960px;
+        left: 120px;
+        right: 300px;
+        padding: 26px 36px;
+        border-radius: 40px;
+        border-bottom-left-radius: 8px;
+        background: var(--client);
+        color: var(--ground);
+        font-weight: 700;
+        font-size: 46px;
+        line-height: 1.5;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        transform-origin: 0% 100%;
+      }
+      #tag {
+        position: absolute;
+        top: 310px;
+        left: 120px;
+        padding: 10px 34px;
+        border-radius: 999px;
+        background: var(--client);
+        color: var(--ground);
+        font-weight: 900;
+        font-size: 46px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="3"
+      data-width="1080"
+      data-height="1920"
+    >
+      <div id="scene" class="clip" data-start="0" data-duration="3" data-track-index="0">
+        <div id="ring1"></div>
+        <div id="ring2"></div>
+        <div id="phone">📞</div>
+        <div id="tag">👔 ລູກຄ້າ</div>
+        <div id="pov">POV:</div>
+        <div id="headline">
+          <span class="word">ລູກຄ້າບອກວ່າ</span><br />
+          <span class="word quote">“ນ້ອຍດຽວ”</span>
+        </div>
+        <div id="bubble">ນ້ອງ, ແກ້ນ້ອຍດຽວເນາະ. ແຄ່ປ່ຽນປຸ່ມເປັນສີຂຽວ 🟢</div>
+      </div>
+    </div>
+    <script>
+      // One paused root timeline; HyperFrames seeks it frame by frame while rendering.
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.0s: phone rings immediately (script rule: no greeting, problem in the first 2 seconds)
+      tl.fromTo("#phone", { scale: 0.85 }, { scale: 1, duration: 0.3, ease: "back.out(2.5)" }, 0);
+      tl.to("#phone", { rotation: 14, duration: 0.06, yoyo: true, repeat: 9, ease: "sine.inOut" }, 0.25);
+      tl.to("#phone", { rotation: 0, duration: 0.05 }, 0.85);
+      tl.fromTo("#ring1", { scale: 1, opacity: 0.8 }, { scale: 1.8, opacity: 0, duration: 0.7, ease: "power2.out" }, 0.2);
+      tl.fromTo("#ring2", { scale: 1, opacity: 0.8 }, { scale: 1.8, opacity: 0, duration: 0.7, ease: "power2.out" }, 0.55);
+
+      // 0.0s: POV headline slams in word by word
+      tl.fromTo("#pov", { opacity: 1, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power3.out" }, 0);
+      tl.fromTo(
+        "#headline .word",
+        { opacity: 0, scale: 2.2, filter: "blur(10px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out", stagger: 0.25 },
+        0.1,
+      );
+      tl.to("#headline .quote", { scale: 1.12, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, 0.65);
+
+      // 0.7s: phone moves up into the role tag, client's message arrives
+      tl.to(["#phone", "#ring1", "#ring2"], { opacity: 0, scale: 0.4, duration: 0.25, ease: "power2.in" }, 0.7);
+      tl.fromTo("#tag", { x: -300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "power4.out" }, 0.8);
+      tl.fromTo("#bubble", { opacity: 0, scale: 0.4, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, 0.85);
+
+      // Hold to the last frame: the bubble needs every bit of the 3 s to be read. Remotion cuts straight in after.
+      tl.set({}, {}, 3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
